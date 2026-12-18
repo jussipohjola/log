@@ -1,0 +1,29 @@
+# Käynnistys palvelimella: docker compose up -d --build  (ajetaan kansiossa deploy/)
+services:
+  app:
+    build: ..
+    restart: unless-stopped
+    volumes:
+      - ./data:/data
+    environment:
+      - DATABASE_PATH=/data/moottorihuolto.db
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      - DOMAIN=${DOMAIN:?Aseta DOMAIN tiedostoon deploy/.env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - app
+
+volumes:
+  caddy_data:
+  caddy_config:
